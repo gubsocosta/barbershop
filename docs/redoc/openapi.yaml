@@ -1,0 +1,145 @@
+openapi: 3.0.3
+
+info:
+  title: Barber Shop API
+  description: >
+    API para gerenciamento de barbearias, barbeiros, serviços e agendamentos.
+    Todas as datas e horários são tratados em UTC.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: suporte@barbershop.local
+
+servers:
+  - url: https://api.barbershop.local/v1
+    description: Ambiente de produção
+  - url: http://localhost:8000/api/v1
+    description: Ambiente local
+
+tags:
+  - name: Auth
+    description: Autenticação e autorização
+  - name: Barbershops
+    description: Gestão de barbearias
+  - name: Barbers
+    description: Gestão de barbeiros
+  - name: Services
+    description: Serviços oferecidos
+  - name: Appointments
+    description: Agendamentos
+
+paths:
+  /appointments:
+    post:
+      tags: [Appointments]
+      summary: Criar um novo agendamento
+      description: >
+        Cria um novo agendamento validando conflitos de horário.
+        O horário informado deve estar em UTC.
+      operationId: createAppointment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreate'
+            example:
+              barbershop_id: 1
+              barber_id: 3
+              service_id: 2
+              client_name: "João Silva"
+              start_time: "2025-01-10T14:00:00Z"
+      responses:
+        '201':
+          description: Agendamento criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentResponse'
+        '409':
+          description: Conflito de horário
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autenticado
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AppointmentCreate:
+      type: object
+      required:
+        - barbershop_id
+        - barber_id
+        - service_id
+        - client_name
+        - start_time
+      properties:
+        barbershop_id:
+          type: integer
+          example: 1
+        barber_id:
+          type: integer
+          example: 3
+        service_id:
+          type: integer
+          example: 2
+        client_name:
+          type: string
+          maxLength: 255
+          example: "João Silva"
+        start_time:
+          type: string
+          format: date-time
+          description: Data e hora do agendamento em UTC
+          example: "2025-01-10T14:00:00Z"
+
+    AppointmentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        barber_id:
+          type: integer
+        service_id:
+          type: integer
+        client_name:
+          type: string
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Horário indisponível"
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string

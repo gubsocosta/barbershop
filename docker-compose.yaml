@@ -68,3 +68,14 @@ services:
       - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
     networks:
       - laravelnet
+  redoc:
+    image: redocly/redoc:latest
+    container_name: barber_redoc
+    ports:
+      - '${REDOC_PORT:-8080}:80'
+    volumes:
+      - ./docs/redoc/openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
+    environment:
+      SPEC_URL: /openapi.yaml
+    networks:
+      - laravelnet

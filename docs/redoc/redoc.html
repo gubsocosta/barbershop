@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Barber Shop API Docs</title>
+
+    <!-- Meta -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Documentação da API da Barbearia" />
+
+    <!-- Redoc CDN -->
+    <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>
+
+    <!-- Custom Theme -->
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <redoc
+      spec-url="./openapi.yaml"
+      expand-responses="200,201"
+      hide-download-button="false"
+      native-scrollbars="true"
+      required-props-first="true"
+      path-in-middle-panel="true"
+    ></redoc>
+  </body>
+</html>
